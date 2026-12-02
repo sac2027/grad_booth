@@ -1,8 +1,9 @@
 /* GradXThon booth service worker: caches static assets so the kiosk survives Wi-Fi drops.
    Never caches API responses or photos. */
-const VERSION = "gx-v1";
+const VERSION = "gx-v2";
 const PRECACHE = [
-  "/", "/photo", "/vote", "/game", "/wheel", "/quiz",
+  "/", "/booth/male.webp", "/booth/female.webp", "/booth/male-stripes.webp", "/booth/female-stripes.webp",
+  "/booth/ghutra-tex.png", "/booth/hijab-tex.png",
   "/brand/crowd-land.jpg", "/brand/crowd-port.jpg", "/brand/kfupm.png", "/brand/sac.png",
   "/brand/shard1.webp", "/brand/shard2.webp", "/brand/shard3.webp",
   "/fonts/alexandria-arabic-400-normal.woff2", "/fonts/alexandria-arabic-600-normal.woff2",
@@ -25,7 +26,7 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/p/") || url.pathname.startsWith("/r") || url.pathname.startsWith("/admin")) return;
 
   // Static build assets and brand files: cache first.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/") || url.pathname.startsWith("/booth/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/icons/")) {
     e.respondWith(
       caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }

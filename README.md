@@ -1,19 +1,19 @@
 # GradXThon Booth · بوث هاكاثون حفل التخرج
 
-Interactive kiosk site for the GradXThon booth (Student Advisory Council, KFUPM). It runs on one iPad or laptop on the booth table, and every flow ends at team registration.
+Photo-booth kiosk for the GradXThon booth (Student Advisory Council, KFUPM). It runs on one iPad or laptop on the booth table. The **registration QR stays on the left** of the screen at all times, and the rest of the screen is the graduation photo booth.
 
 | Screen | Path | What it does |
 |---|---|---|
-| Home | `/` | Hero + 4 tiles (photo is the big one) + «وش مسارك؟» quiz strip |
-| Attract loop | (automatic) | After 40 s without a touch: rotating headlines, live vote results, countdown, QR |
-| Graduate photo | `/photo` | Consent → frame (male / female / classic / team) → camera with cut-out board → 3‑2‑1 → result → QR to phone |
+| Booth | `/` | Choose a frame (خرّيج بالبشت / خرّيجة بالعباية / صورة الفريق) and a college colour → live camera behind a real cut-out body → 3‑2‑1 → result → QR to phone |
 | Phone photo page | `/p/[id]` | Visitor's phone: save / share / delete, registration CTA. Self-destructs |
-| Cap game | `/game` | 30 s catch-the-caps game, 3 lives, daily top 10 with nickname |
-| Vote wall | `/vote` | «وش أسوأ شي بحفل التخرج؟», live bars, payoff card mapped to a track |
-| Prize wheel | `/wheel` | Locked; staff PIN unlocks one spin; the server picks the prize from inventory |
-| Track quiz | `/quiz` | 3 questions → «مسارك هو المسار التقني / الاستشاري» → register |
-| Admin | `/admin` | Inventory, leaderboard, votes, stats, booth draw, photo purge |
+| Admin | `/admin` | Stats (photos, phone downloads, registration scans), booth draw + CSV, photo purge |
 | Counting redirect | `/r?src=…` | Counts the scan, then 302 to the registration form |
+
+**Frames.** The bodies are real photographs: two studio images (bisht with the gold KFUPM emblem, and abaya) that the council supplied, cut out by `tools/cutout.py`. The face area of each source photo always sits inside the opening, so no source face is ever visible. The ghutra/iqal and tarha are continued above the photo with fabric texture sampled from the photo itself.
+
+**College colours.** The satin sleeve stripes are recoloured live from the official palette in `lib/content.ts` (`colleges`). `tools/stripes.py` builds the stripe mask + shading layer, and the kiosk multiplies it by the chosen colour. «بدون» keeps the original grey. The college name is printed on the photo.
+
+After 40 s without a touch the booth wipes the photo from memory and returns to the start screen.
 
 All Arabic copy lives in **`lib/content.ts`**, so the council can edit wording in one file. Public settings live in **`lib/config.ts`** and are overridable with env vars.
 
@@ -32,9 +32,8 @@ Copy `.env.example` to `.env.local` for local dev. In Vercel: **Project → Sett
 | `NEXT_PUBLIC_EVENT_DATES` / `NEXT_PUBLIC_EVENT_PLACE` | public | `6–8 ديسمبر` / `بهو مبنى 63` | Shown on the ticket and the phone page |
 | `NEXT_PUBLIC_TEAM_FINDER_URL` | public | (optional) | Group link for solo students |
 | `ADMIN_PIN` | **server only** | 6+ digits | `/admin` login. Never sent to the browser |
-| `STAFF_PIN` | **server only** | 4 digits | Unlocks one wheel spin |
 | `SESSION_SECRET` | **server only** | long random string | Signs the admin cookie |
-| `DAY_RESET_HOUR` | server | `4` | Riyadh hour when a new booth day (leaderboard, daily stats) starts |
+| `DAY_RESET_HOUR` | server | `4` | Riyadh hour when a new booth day (daily stats) starts |
 | `BLOB_READ_WRITE_TOKEN` | auto | | Added by the Vercel Blob integration |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | auto | | Added by the Upstash Redis integration (`UPSTASH_REDIS_REST_*` also works) |
 
@@ -45,7 +44,7 @@ Without Redis/Blob the app still runs: it falls back to in-memory storage. That'
 1. **vercel.com/new** → Import `sac2027/grad_booth` → Framework: Next.js → Deploy.
 2. **Storage → Create → Blob**, connect it to the project (adds `BLOB_READ_WRITE_TOKEN`).
 3. **Storage → Upstash for Redis** (Marketplace) → create a free database and connect it (adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`).
-4. Add `ADMIN_PIN`, `STAFF_PIN` and `SESSION_SECRET` (and any `NEXT_PUBLIC_*` you want to change).
+4. Add `ADMIN_PIN` and `SESSION_SECRET` (and any `NEXT_PUBLIC_*` you want to change).
 5. **Deployments → Redeploy** so the new variables apply.
 6. Open `/admin`, log in, and check the header says **Upstash Redis** and **Vercel Blob**. If it says «ذاكرة مؤقتة», a storage connection is missing.
 
@@ -56,7 +55,7 @@ npm install
 ```
 
 ```bash
-ADMIN_PIN=1234 STAFF_PIN=0000 npm run dev
+ADMIN_PIN=1234 npm run dev
 ```
 
 ## iPad setup
@@ -73,21 +72,15 @@ ADMIN_PIN=1234 STAFF_PIN=0000 npm run dev
 3. Open the app, **triple-click the top (or Home) button** → Start.
 4. To exit: triple-click → enter the passcode → End.
 
-Staff tip: the wheel's unlock button is the small «للمنظّمين» text in the corner of the wheel screen.
-
 ## Booth-morning checklist
 
 - [ ] iPad charged to 100% and plugged in at the table (the camera and screen drain it fast).
 - [ ] Brightness at about 80%, Auto-Lock **Never**, Do Not Disturb **On**.
-- [ ] Volume at about 30% (sounds are quiet by default; the mute button is top-left).
+- [ ] Volume at about 30% (sounds are quiet by default; the mute button is at the bottom of the QR panel).
 - [ ] Wi-Fi connected. Open `/admin`: storage shows Upstash Redis + Vercel Blob.
-- [ ] **Set today's gifts** in `/admin` → مخزون هدايا الدولاب (name, quantity, weight, active).
-- [ ] Check the registration-teams number for the attract screen (optional).
 - [ ] Take a test photo, scan the QR with your phone, check it opens, then tap «احذف صورتي الحين».
-- [ ] Play one game round, cast one vote. Reset the votes/leaderboard from admin if you want a clean start.
-- [ ] Test a wheel spin with the staff PIN, then put the stock back if needed.
+- [ ] Try each frame and a college colour once.
 - [ ] Start Guided Access.
-- [ ] End of day: announce «بطل اليوم» from `/admin` → mark the prize as handed over.
 
 ## Photo privacy (how deletion works)
 
@@ -103,8 +96,7 @@ Staff tip: the wheel's unlock button is the small «للمنظّمين» text in
 
 - Static assets (pages, fonts, brand images) are cached by the service worker.
 - Every request has a timeout. Votes and counters go into a localStorage queue and replay when the network returns.
-- Home shows the last known state. Game scores fall back to a local rank.
-- The wheel and photo download need the network (by design: the server decides prizes and stores photos), and they say so in Arabic.
+- Taking a photo works offline. Sending it to a phone needs the network, and the kiosk says so in Arabic and offers a retry.
 
 ## Tests
 
@@ -113,7 +105,7 @@ npm run build
 ```
 
 ```bash
-ENABLE_TEST_ROUTES=1 ADMIN_PIN=1234 STAFF_PIN=0000 npx next start -p 3100
+ENABLE_TEST_ROUTES=1 ADMIN_PIN=1234 npx next start -p 3100
 ```
 
 ```bash
@@ -125,11 +117,11 @@ node tests/deletion.mjs
 ```
 
 ```bash
-node tests/screens.mjs 1024x768 1180x820 1366x768
+node tests/booth-screens.mjs
 ```
 
 `tests/photo-flow.mjs` drives the whole photo flow with Chromium's fake camera, then checks: upload, phone fetch, delete, gone (410), and the storage object removed. `tests/deletion.mjs` checks the 60 s grace and the 10-minute TTL by evaluating the rules with a time offset. Test-only routes (`/api/test/*`) return 404 in production unless `ENABLE_TEST_ROUTES=1`.
 
 ## Analytics
 
-`/r?src=booth|attract|home|photo|phone|game|vote|wheel|quiz|poster` counts per day and per source, then redirects. Put `/r?src=poster` in printed QR codes to measure them too. Counted events (anonymous): photos taken, phone downloads, games played, votes, spins, quiz completions, registration scans. The only personal data stored: game nicknames, and the booth-draw team name + contact that staff type in.
+`/r?src=booth|photo|phone|poster` counts per day and per source, then redirects. Put `/r?src=poster` in printed QR codes to measure them too. Counted events (anonymous): photos taken, phone downloads, registration scans. The only personal data stored: the booth-draw team name + contact that staff type in.

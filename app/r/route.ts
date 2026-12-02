@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { count } from "@/lib/server/stats";
 import { config } from "@/lib/config";
 
-const SOURCES = new Set(["booth", "home", "photo", "phone", "game", "vote", "wheel", "quiz", "attract", "poster"]);
+const SOURCES = new Set(["booth", "photo", "phone", "poster"]);
 
 /** Counting redirect: every register CTA and QR goes through here. */
 export async function GET(req: Request) {

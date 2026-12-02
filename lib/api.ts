@@ -61,7 +61,7 @@ export async function flushQueue() {
   flushing = false;
 }
 
-export function track(event: "photo_taken" | "quiz_done", extra?: string) {
+export function track(event: "photo_taken", extra?: string) {
   void postOrQueue("/api/event", { event, extra });
 }
 

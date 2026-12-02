@@ -1,7 +1,7 @@
 import { count } from "@/lib/server/stats";
 import { body, guarded, json } from "@/lib/server/http";
 
-const CLIENT_EVENTS = new Set(["photo_taken", "quiz_done"]);
+const CLIENT_EVENTS = new Set(["photo_taken"]);
 
 export async function POST(req: Request) {
   return guarded(async () => {

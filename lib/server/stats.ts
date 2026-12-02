@@ -3,7 +3,7 @@ import { kv } from "./kv";
 import { env } from "./env";
 import { dayKey } from "@/lib/day";
 
-export const EVENTS = ["photo_taken", "photo_download", "game_played", "vote", "spin", "reg_scan", "quiz_done"] as const;
+export const EVENTS = ["photo_taken", "photo_download", "reg_scan"] as const;
 export type StatEvent = (typeof EVENTS)[number];
 
 export const today = () => dayKey(Date.now(), env.dayResetHour);

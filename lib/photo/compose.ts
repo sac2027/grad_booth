@@ -1,6 +1,6 @@
 "use client";
-import { FRAMES, H, W, svgDataUrl, type FrameDef } from "./frames";
-import { brand, photo, type FrameId } from "@/lib/content";
+import { BODY_H, BODY_W, FRAMES, H, HEADWEAR, W, type FrameDef, type Kind, type Person } from "./frames";
+import { brand, collegeById, photo, type CollegeId, type FrameId } from "@/lib/content";
 import { config } from "@/lib/config";
 
 const imgCache = new Map<string, Promise<HTMLImageElement>>();
@@ -41,35 +41,127 @@ function cover(ctx: CanvasRenderingContext2D, img: CanvasImageSource, iw: number
   ctx.restore();
 }
 
-export type BoardOpts = { frame: FrameId; name?: string; year?: string };
+export type BoardOpts = { frame: FrameId; name?: string; college?: CollegeId | null };
 
-/** Board = poster backdrop + illustration + branding, with transparent face openings. */
-export async function renderBoard(opts: BoardOpts): Promise<HTMLCanvasElement> {
+const assets = (kind: Kind) => [`/booth/${kind}.webp`, `/booth/${kind}-stripes.webp`];
+
+/** Body with its satin stripes tinted to the college colour (shading kept). */
+async function tintedBody(kind: Kind, color: string | null): Promise<CanvasImageSource> {
+  const [bodySrc, stripeSrc] = assets(kind);
+  const body = await loadImage(bodySrc);
+  if (!color) return body;
+  const stripes = await loadImage(stripeSrc);
+  const c = document.createElement("canvas");
+  c.width = BODY_W;
+  c.height = BODY_H;
+  const x = c.getContext("2d")!;
+  // Tint layer = stripe shading × colour, clipped to the stripe mask.
+  const t = document.createElement("canvas");
+  t.width = BODY_W;
+  t.height = BODY_H;
+  const tx = t.getContext("2d")!;
+  tx.drawImage(stripes, 0, 0);
+  tx.globalCompositeOperation = "multiply";
+  tx.fillStyle = color;
+  tx.fillRect(0, 0, BODY_W, BODY_H);
+  tx.globalCompositeOperation = "destination-in";
+  tx.drawImage(stripes, 0, 0);
+  x.drawImage(body, 0, 0);
+  x.drawImage(t, 0, 0);
+  wipeCanvas(t);
+  return c;
+}
+
+/** Ghutra / tarha continued above the photo, textured with fabric sampled from the photo itself. */
+async function drawHeadwear(ctx: CanvasRenderingContext2D, p: Person) {
+  const hw = HEADWEAR[p.kind];
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.scale(p.s, p.s);
+  const path = new Path2D(hw.outer);
+  if (p.kind === "male") {
+    const tex = await loadImage("/booth/ghutra-tex.png");
+    ctx.fillStyle = "#F1F1F3";
+    ctx.fill(path);
+    const pat = ctx.createPattern(tex, "repeat");
+    if (pat) {
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = pat;
+      ctx.fill(path);
+      ctx.globalAlpha = 1;
+    }
+    // Soft volume: lighter crown, darker sides.
+    const g = ctx.createRadialGradient(390, -150, 20, 390, -90, 230);
+    g.addColorStop(0, "rgba(255,255,255,0.35)");
+    g.addColorStop(0.7, "rgba(255,255,255,0)");
+    g.addColorStop(1, "rgba(60,60,80,0.18)");
+    ctx.fillStyle = g;
+    ctx.fill(path);
+    for (const d of hw.iqal ?? []) {
+      const ip = new Path2D(d);
+      ctx.strokeStyle = "#0D0D10";
+      ctx.lineWidth = 17;
+      ctx.lineCap = "round";
+      ctx.stroke(ip);
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 3;
+      ctx.stroke(ip);
+    }
+  } else {
+    const g = ctx.createLinearGradient(262, -230, 506, 0);
+    g.addColorStop(0, "#1A1A1C");
+    g.addColorStop(0.5, "#0E0E10");
+    g.addColorStop(1, "#151517");
+    ctx.fillStyle = g;
+    ctx.fill(path);
+    const tex = await loadImage("/booth/hijab-tex.png");
+    const pat = ctx.createPattern(tex, "repeat");
+    if (pat) {
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = pat;
+      ctx.fill(path);
+      ctx.globalAlpha = 1;
+    }
+    const sheen = ctx.createRadialGradient(330, -170, 10, 360, -140, 160);
+    sheen.addColorStop(0, "rgba(255,255,255,0.10)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fill(path);
+  }
+  ctx.restore();
+}
+
+/** Board = poster backdrop + real bodies + branding, with transparent face openings. */
+export async function renderBoard(opts: BoardOpts, scale = 1): Promise<HTMLCanvasElement> {
   await ensureFonts();
   const def: FrameDef = FRAMES[opts.frame];
-  const [bg, fig, shardA, shardB, kfupm, sac] = await Promise.all([
+  const college = collegeById(opts.college ?? null);
+  const [bg, shardA, shardB, kfupm, sac] = await Promise.all([
     loadImage("/brand/crowd-port.jpg"),
-    loadImage(svgDataUrl(def.svg)),
     loadImage("/brand/shard1.webp"),
     loadImage("/brand/shard2.webp"),
     loadImage("/brand/kfupm.png"),
     loadImage("/brand/sac.png"),
   ]);
+  const bodies = new Map<Kind, CanvasImageSource>();
+  for (const k of new Set(def.people.map((p) => p.kind))) bodies.set(k, await tintedBody(k, college?.color ?? null));
+
   const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
+  c.width = Math.round(W * scale);
+  c.height = Math.round(H * scale);
   const ctx = c.getContext("2d")!;
+  ctx.scale(scale, scale);
 
   // Backdrop: graduation crowd from the posters, washed deep purple.
   cover(ctx, bg, bg.naturalWidth, bg.naturalHeight, W, H, 1.05);
   const wash = ctx.createLinearGradient(0, 0, 0, H);
-  wash.addColorStop(0, "rgba(26,4,56,0.80)");
-  wash.addColorStop(0.55, "rgba(30,8,66,0.72)");
+  wash.addColorStop(0, "rgba(26,4,56,0.78)");
+  wash.addColorStop(0.55, "rgba(30,8,66,0.70)");
   wash.addColorStop(1, "rgba(18,0,53,0.96)");
   ctx.fillStyle = wash;
   ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 40, W * 0.5, H * 0.42, W * 0.7);
-  glow.addColorStop(0, "rgba(155,123,234,0.32)");
+  const glow = ctx.createRadialGradient(W * 0.5, H * 0.32, 40, W * 0.5, H * 0.32, W * 0.7);
+  glow.addColorStop(0, "rgba(155,123,234,0.30)");
   glow.addColorStop(1, "rgba(155,123,234,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
@@ -82,41 +174,42 @@ export async function renderBoard(opts: BoardOpts): Promise<HTMLCanvasElement> {
   ctx.restore();
   ctx.globalAlpha = 1;
 
-  // Illustration with a cream "cut-out board" outline so dark gowns read on the night backdrop.
-  const sil = document.createElement("canvas");
-  sil.width = W;
-  sil.height = H;
-  const sctx = sil.getContext("2d")!;
-  sctx.drawImage(fig, 0, 0, W, H);
-  sctx.globalCompositeOperation = "source-in";
-  sctx.fillStyle = "#F2EADA";
-  sctx.fillRect(0, 0, W, H);
-  const o = def.id === "team" ? 5 : 8;
-  for (let a = 0; a < 16; a++) {
-    const ang = (a / 16) * Math.PI * 2;
-    ctx.drawImage(sil, Math.cos(ang) * o, Math.sin(ang) * o);
+  // Real bodies, back to front, each with its headwear and a soft shadow for depth.
+  for (const p of def.people) {
+    ctx.save();
+    ctx.shadowColor = "rgba(5,0,20,0.55)";
+    ctx.shadowBlur = 40 * p.s;
+    ctx.shadowOffsetY = 12 * p.s;
+    ctx.drawImage(bodies.get(p.kind)!, p.x, p.y, BODY_W * p.s, BODY_H * p.s);
+    ctx.restore();
+    await drawHeadwear(ctx, p);
   }
-  wipeCanvas(sil);
-  ctx.drawImage(fig, 0, 0, W, H);
+  for (const b of bodies.values()) if (b instanceof HTMLCanvasElement) wipeCanvas(b);
 
-  // Punch openings through the backdrop too, then rim them like a real cut-out board.
+  // Punch the face openings, then a soft inner edge so faces blend into the headwear.
   ctx.save();
   ctx.globalCompositeOperation = "destination-out";
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#000"; // opaque source: clears fully
   for (const h of def.holes) { ctx.beginPath(); ctx.ellipse(h.cx, h.cy, h.rx, h.ry, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
   for (const h of def.holes) {
+    ctx.save();
     ctx.beginPath();
-    ctx.ellipse(h.cx, h.cy, h.rx + 3, h.ry + 3, 0, 0, Math.PI * 2);
-    ctx.lineWidth = def.id === "team" ? 5 : 8;
-    ctx.strokeStyle = "rgba(242,234,218,0.9)";
+    ctx.ellipse(h.cx, h.cy, h.rx + 2, h.ry + 2, 0, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(3, h.rx * 0.05);
+    ctx.strokeStyle = "rgba(0,0,0,0.22)";
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 8;
     ctx.stroke();
+    ctx.restore();
   }
 
-  drawBranding(ctx, opts, kfupm, sac);
+  drawBranding(ctx, opts, kfupm, sac, college?.name ?? null);
   return c;
 }
 
-function drawBranding(ctx: CanvasRenderingContext2D, opts: BoardOpts, kfupm: HTMLImageElement, sac: HTMLImageElement) {
+function drawBranding(ctx: CanvasRenderingContext2D, opts: BoardOpts, kfupm: HTMLImageElement, sac: HTMLImageElement, collegeName: string | null) {
   // Wordmark, top centre.
   ctx.save();
   ctx.direction = "ltr";
@@ -138,24 +231,6 @@ function drawBranding(ctx: CanvasRenderingContext2D, opts: BoardOpts, kfupm: HTM
   ctx.drawImage(sac, 40, 38, 84, 84);
   ctx.globalAlpha = 1;
 
-  // Class-of badge.
-  if (opts.year) {
-    ctx.save();
-    ctx.direction = "rtl";
-    ctx.font = '800 34px "Alexandria", sans-serif';
-    const label = photo.classOf(opts.year);
-    const tw = ctx.measureText(label).width + 48;
-    const bx = W / 2 - tw / 2, by = 160;
-    ctx.fillStyle = "#F8C53C";
-    roundRect(ctx, bx, by, tw, 56, 28);
-    ctx.fill();
-    ctx.fillStyle = "#1A0438";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, W / 2, by + 30);
-    ctx.restore();
-  }
-
   // Bottom band for legibility.
   const band = ctx.createLinearGradient(0, H - 380, 0, H);
   band.addColorStop(0, "rgba(18,0,53,0)");
@@ -169,10 +244,11 @@ function drawBranding(ctx: CanvasRenderingContext2D, opts: BoardOpts, kfupm: HTM
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   const name = opts.name?.trim();
-  if (name) {
-    ctx.font = '700 46px "Alexandria", sans-serif';
+  const sub = [name ? photo.nameLine(opts.frame, name) : null, collegeName ? photo.collegeLine(collegeName) : null].filter(Boolean).join(" · ");
+  if (sub) {
+    ctx.font = '700 40px "Alexandria", sans-serif';
     ctx.fillStyle = "#F8C53C";
-    ctx.fillText(photo.nameLine(opts.frame, name), W / 2, H - 222);
+    ctx.fillText(sub, W / 2, H - 222);
   }
   ctx.font = '900 76px "Alexandria", sans-serif';
   ctx.fillStyle = "#F2EADA";

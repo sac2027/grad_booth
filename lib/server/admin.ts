@@ -1,8 +1,5 @@
 import "server-only";
 import { kv, kvBackend } from "./kv";
-import { listGifts } from "./gifts";
-import { topAllTime, topToday } from "./game";
-import { voteTotals } from "./votes";
 import { today } from "./stats";
 import { photoBackend } from "./photos";
 
@@ -15,18 +12,11 @@ export async function drawEntries(): Promise<DrawEntry[]> {
 
 export async function adminSnapshot() {
   const day = today();
-  const [gifts, lb, allTime, votes, statsToday, statsTotal, days, wins, draw, award, teams, drawWinner, livePhotos] = await Promise.all([
-    listGifts(),
-    topToday(10, day),
-    topAllTime(3),
-    voteTotals(),
+  const [statsToday, statsTotal, days, draw, drawWinner, livePhotos] = await Promise.all([
     kv.hgetall(`stats:${day}`),
     kv.hgetall("stats:total"),
     kv.smembers("stats:days"),
-    kv.lrange("wins", 0, 49),
     drawEntries(),
-    kv.get(`lbaward:${day}`),
-    kv.get("setting:teams"),
     kv.get("draw:winner"),
     kv.smembers("photos:live"),
   ]);
@@ -35,16 +25,9 @@ export async function adminSnapshot() {
   return {
     day,
     backend: { kv: kvBackend, photos: photoBackend },
-    gifts,
-    leaderboard: lb,
-    allTime,
-    awardedId: award,
-    votes,
     stats: { today: statsToday, total: statsTotal, perDay },
-    wins: wins.map((w) => JSON.parse(w) as { at: number; gift: string; day: string }),
     draw,
     drawWinner: drawWinner ? (JSON.parse(drawWinner) as DrawEntry) : null,
-    teams: teams ? Number(teams) : null,
     livePhotos: livePhotos.length,
   };
 }

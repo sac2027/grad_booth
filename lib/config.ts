@@ -10,7 +10,6 @@ export const config = {
   teamFinderUrl: process.env.NEXT_PUBLIC_TEAM_FINDER_URL || "",
   /** Seconds without a touch before the attract loop takes over. */
   idleSeconds: 40,
-  gameSeconds: 30,
 } as const;
 
 export const deadlineMs = () => new Date(config.deadline).getTime();
@@ -18,4 +17,4 @@ export const isRegistrationOpen = (now = Date.now()) => now < deadlineMs();
 
 /** Registration CTA link with an analytics source. */
 export const regHref = (src: RegSource) => `/r?src=${src}`;
-export type RegSource = "booth" | "home" | "photo" | "phone" | "game" | "vote" | "wheel" | "quiz" | "attract";
+export type RegSource = "booth" | "photo" | "phone";
