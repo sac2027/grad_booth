@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* ── Fonts (self-hosted, no network dependency at the booth) ───────────── */
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-arabic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-arabic-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-arabic-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-arabic-900-normal.woff2") format("woff2"); font-weight: 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2212, U+2215; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2212, U+2215; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2212, U+2215; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2212, U+2215; }
+@font-face { font-family: "Alexandria"; src: url("/fonts/alexandria-latin-900-normal.woff2") format("woff2"); font-weight: 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2212, U+2215; }
+@font-face { font-family: "DM Sans Brand"; src: url("/fonts/dm-sans-latin-800-italic.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans Brand"; src: url("/fonts/dm-sans-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+
+/* ── Tokens pulled from the GradXThon posters ──────────────────────────── */
+@theme {
+  --color-night: #1a0438;
+  --color-deep: #120035;
+  --color-plum: #311747;
+  --color-violet: #573c88;
+  --color-lilac: #b9a6e6;
+  --color-cream: #f2eada;
+  --color-paper: #fbf6ec;
+  --color-teal: #47b5ae;
+  --color-teal-deep: #2b8a84;
+  --color-gold: #f8c53c;
+  --color-trim: #f08a24;
+  --color-holo-a: #5da3c2;
+  --color-holo-b: #9b7bea;
+  --color-danger: #ff6b6b;
+
+  --font-sans: "Alexandria", system-ui, sans-serif;
+  --font-brand: "DM Sans Brand", "Alexandria", sans-serif;
+
+  --ease-out-x: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-x: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --tap: 64px;
+}
+
+html, body {
+  height: 100%;
+  background: var(--color-deep);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body { font-feature-settings: "tnum" 0; }
+
+::selection { background: var(--color-teal); color: var(--color-deep); }
+input, textarea { caret-color: var(--color-gold); }
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; border-radius: 12px; }
+
+/* Kiosk: no accidental text selection, no callouts, no double-tap zoom */
+.kiosk, .kiosk * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.kiosk input { -webkit-user-select: text; user-select: text; }
+
+.num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+/* Pressable: instant press feedback, no hover dependence */
+.press { transition: transform 160ms var(--ease-out-x), background-color 200ms ease, box-shadow 200ms ease; }
+.press:active { transform: scale(0.97); }
+
+/* Night-sky backdrop: poster crowd photo washed in purple */
+.backdrop-crowd {
+  background:
+    radial-gradient(120% 80% at 70% 0%, rgba(87, 60, 136, 0.35), transparent 60%),
+    linear-gradient(180deg, rgba(26, 4, 56, 0.78), rgba(18, 0, 53, 0.94) 70%),
+    url("/brand/crowd-land.jpg") center / cover no-repeat,
+    var(--color-deep);
+}
+
+/* Ticket stub perforation (the registration pass) */
+.perf-edge {
+  --r: 9px;
+  -webkit-mask: radial-gradient(circle var(--r) at 0 50%, transparent 98%, #000) -0px 0 / 100% calc(var(--r) * 2.8) repeat-y;
+  mask: radial-gradient(circle var(--r) at 0 50%, transparent 98%, #000) 0 0 / 100% calc(var(--r) * 2.8) repeat-y;
+}
+
+.shadow-lift { box-shadow: 0 18px 40px -18px rgba(5, 0, 20, 0.8), 0 4px 10px -4px rgba(5, 0, 20, 0.5); }
+.shadow-glow-teal { box-shadow: 0 10px 30px -10px rgba(71, 181, 174, 0.65), 0 2px 6px -2px rgba(0, 0, 0, 0.4); }
+.shadow-glow-gold { box-shadow: 0 10px 30px -10px rgba(248, 197, 60, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4); }
+
+/* Scrollbars, where any scroll exists (admin) */
+* { scrollbar-width: thin; scrollbar-color: var(--color-violet) transparent; }
+
+@keyframes kenburns { from { transform: scale(1.05) translate3d(0, 0, 0); } to { transform: scale(1.18) translate3d(-2%, -1%, 0); } }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes hint-drag { 0%, 100% { transform: translateX(-60px); } 50% { transform: translateX(60px); } }
+@keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
+@keyframes pointer-kick { 0% { transform: translateX(-50%) rotate(0deg); } 40% { transform: translateX(-50%) rotate(-12deg); } 100% { transform: translateX(-50%) rotate(0deg); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.anim-float { animation: float-y 4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 80ms !important; }
+}
