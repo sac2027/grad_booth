@@ -98,11 +98,11 @@ export default function PhotoBooth() {
   };
 
   return (
-    <div className="h-full p-6 ps-6 md:pe-6">
+    <div className="min-h-full p-6 pe-10">
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
-          className="h-full"
+          className="min-h-full"
           initial={{ opacity: 0, transform: "translateY(10px)" }}
           animate={{ opacity: 1, transform: "translateY(0px)" }}
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
@@ -163,9 +163,9 @@ function Start(props: {
   onStart: () => void;
 }) {
   return (
-    <div className="flex h-full items-center gap-6 max-md:flex-col max-md:gap-4">
+    <div className="flex min-h-full items-center gap-6 max-md:flex-col max-md:gap-4">
       {/* Live preview of the chosen board, with the name field and start button under it */}
-      <div className="flex w-[min(40%,calc((100dvh-270px)*0.8))] shrink-0 flex-col gap-3 max-md:w-full">
+      <div className="flex w-[min(40%,calc((100dvh-270px)*0.8))] shrink-0 flex-col gap-3 max-md:order-2 max-md:w-full">
         <BoardPreview
           frame={props.frame}
           college={props.college}
@@ -192,7 +192,7 @@ function Start(props: {
         </Btn>
       </div>
 
-      <div className="flex h-full min-w-0 flex-1 flex-col justify-center gap-4 py-1">
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-4 py-1 max-md:w-full">
         <div>
           <h1 className="text-[clamp(2rem,3.2vw,2.9rem)] font-black leading-tight text-cream">{photo.title}</h1>
           <p className="mt-2 max-w-[48ch] text-[clamp(1rem,1.35vw,1.15rem)] font-semibold leading-relaxed text-cream">{photo.consent}</p>
@@ -345,7 +345,7 @@ function Camera({ frame, name, college, year, onCaptured, onBack }: {
 
   if (status === "denied") {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
+      <div className="flex min-h-full flex-col items-center justify-center gap-5 text-center">
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-cream/10 text-gold ring-1 ring-cream/20"><Icon.Camera className="h-12 w-12" /></span>
         <h1 className="text-4xl font-black">{photo.camDenied}</h1>
         <p className="max-w-[44ch] text-xl leading-relaxed text-cream/85">{photo.camDeniedBody}</p>
@@ -359,7 +359,7 @@ function Camera({ frame, name, college, year, onCaptured, onBack }: {
   }
 
   return (
-    <div className="flex h-full items-center justify-center gap-8 max-md:flex-col">
+    <div className="flex min-h-full items-center justify-center gap-8 max-md:flex-col">
       {/* Stage */}
       <div className="relative aspect-[4/5] w-[min(calc(100%-232px),calc((100dvh-48px)*0.8))] overflow-hidden rounded-[28px] bg-night shadow-lift ring-1 ring-cream/15 max-md:w-full">
         <video
@@ -423,7 +423,7 @@ function Camera({ frame, name, college, year, onCaptured, onBack }: {
 function Result({ url, onDownload, onRetake, onRemove }: { url: string; onDownload: () => Promise<void>; onRetake: () => void; onRemove: () => void }) {
   const [busy, setBusy] = useState(false);
   return (
-    <div className="flex h-full items-center justify-center gap-8 max-md:flex-col">
+    <div className="flex min-h-full items-center justify-center gap-8 max-md:flex-col">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt="" className="aspect-[4/5] w-[min(calc(100%-330px),calc((100dvh-48px)*0.8))] rounded-[28px] object-cover shadow-lift ring-4 ring-cream max-md:w-full" />
       <div className="flex w-[300px] shrink-0 flex-col gap-4 max-md:w-full">
@@ -440,7 +440,7 @@ function Result({ url, onDownload, onRetake, onRemove }: { url: string; onDownlo
 
 function QrView({ id, url, onRemove, onDone }: { id: string; url: string; onRemove: () => void; onDone: () => void }) {
   return (
-    <div className="flex h-full items-center justify-center gap-10 max-md:flex-col">
+    <div className="flex min-h-full items-center justify-center gap-10 max-md:flex-col">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt="" className="aspect-[4/5] h-[min(340px,45vh)] rotate-[-4deg] rounded-[22px] object-cover shadow-lift ring-4 ring-cream" />
       <div className="flex max-w-[460px] flex-col gap-5">

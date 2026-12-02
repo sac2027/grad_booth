@@ -10,6 +10,7 @@ import { Icon } from "./Icons";
 import { QR } from "./QR";
 import { Countdown, useCountdown } from "./Countdown";
 import { Wordmark } from "./Wordmark";
+import { ScrollArea } from "./ScrollArea";
 
 type ShellCtx = { openRegister: (src?: RegSource) => void };
 const Ctx = createContext<ShellCtx>({ openRegister: () => {} });
@@ -67,7 +68,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
           <Image src="/brand/shard1.webp" alt="" width={321} height={479} className="absolute -top-6 -right-10 w-40 opacity-70 md:w-48" priority />
         </div>
-        <main className="relative z-10 min-h-0 overflow-hidden md:col-start-1 md:row-start-1">{children}</main>
+        <ScrollArea as="main" className="z-10 md:col-start-1 md:row-start-1">{children}</ScrollArea>
         <Ticket onRegister={() => ctx.openRegister("booth")} muted={muted} onToggleMute={toggleMute} />
       </div>
       <AnimatePresence>{sheet && <RegisterSheet src={sheet} onClose={() => setSheet(null)} />}</AnimatePresence>
@@ -93,7 +94,8 @@ function Ticket({ onRegister, muted, onToggleMute }: { onRegister: () => void; m
       </div>
 
       {/* Tablet / laptop: ticket */}
-      <div className="relative hidden h-full w-[280px] flex-col overflow-hidden rounded-[30px] bg-paper text-night shadow-lift md:flex lg:w-[320px]">
+      <ScrollArea tone="night" className="hidden h-full w-[280px] overflow-hidden rounded-[30px] bg-paper text-night shadow-lift md:block lg:w-[320px]">
+      <div className="relative flex min-h-full flex-col">
         <div className="flex flex-col items-center gap-4 px-6 pt-7 pb-6 text-center">
           <Wordmark className="text-[2.1rem]" tone="night" />
           <p className="text-[1.9rem] font-black leading-tight">{closed ? t.closed : t.registerNow}</p>
@@ -137,6 +139,7 @@ function Ticket({ onRegister, muted, onToggleMute }: { onRegister: () => void; m
           </div>
         </div>
       </div>
+      </ScrollArea>
     </aside>
   );
 }

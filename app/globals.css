@@ -92,6 +92,10 @@ input, textarea { caret-color: var(--color-gold); }
 /* Scrollbars, where any scroll exists (admin) */
 * { scrollbar-width: thin; scrollbar-color: var(--color-violet) transparent; }
 
+/* Scroll containers draw their own visible bar (components/ScrollArea.tsx); hide the native one. */
+.no-native-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.no-native-scrollbar::-webkit-scrollbar { display: none; }
+
 @keyframes kenburns { from { transform: scale(1.05) translate3d(0, 0, 0); } to { transform: scale(1.18) translate3d(-2%, -1%, 0); } }
 @keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes hint-drag { 0%, 100% { transform: translateX(-60px); } 50% { transform: translateX(60px); } }
