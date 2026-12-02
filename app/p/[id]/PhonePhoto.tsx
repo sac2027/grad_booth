@@ -103,7 +103,9 @@ export function PhonePhoto({ id, initial }: { id: string; initial: { expiresAt: 
                   {phone.share}
                 </button>
               </div>
-              <p className="text-center text-base font-semibold text-cream/85">{phone.hashtag(config.hashtag)}</p>
+              <p className="text-center text-base font-semibold text-cream/85">
+                {phone.hashtagLead} <bdi dir="ltr" className="font-black text-teal">{config.hashtag}</bdi>
+              </p>
               <div className="flex items-center justify-between gap-3 text-sm text-cream/70">
                 {secsLeft !== null && secsLeft > 0 ? (
                   <span>
