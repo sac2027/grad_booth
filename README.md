@@ -30,7 +30,7 @@ Copy `.env.example` to `.env.local` for local dev. In Vercel: **Project → Sett
 | `NEXT_PUBLIC_HASHTAG` | public | `#GradXThon` | Printed on photos |
 | `NEXT_PUBLIC_HASHTAG_AR` | public | `#هاكاثون_حفل_التخرج` | Arabic hashtag, printed next to it |
 | `NEXT_PUBLIC_PRIZE_TEXT` | public | `+25,000` | Matches the posters |
-| `NEXT_PUBLIC_EVENT_DATES` / `NEXT_PUBLIC_EVENT_PLACE` | public | `6–8 ديسمبر` / `بهو مبنى 63` | Shown on the ticket and the phone page |
+| `NEXT_PUBLIC_EVENT_DATES` / `NEXT_PUBLIC_EVENT_PLACE` | public | `6–8 ديسمبر` / `بهو مبنى 68` | Shown on the ticket and the phone page |
 | `NEXT_PUBLIC_TEAM_FINDER_URL` | public | (optional) | Group link for solo students |
 | `ADMIN_PIN` | **server only** | 6+ digits | `/admin` login. Never sent to the browser |
 | `SESSION_SECRET` | **server only** | long random string | Signs the admin cookie |

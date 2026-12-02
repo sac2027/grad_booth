@@ -7,7 +7,7 @@ export const config = {
   hashtagAr: process.env.NEXT_PUBLIC_HASHTAG_AR || "#هاكاثون_حفل_التخرج",
   prize: process.env.NEXT_PUBLIC_PRIZE_TEXT || "+25,000",
   eventDates: process.env.NEXT_PUBLIC_EVENT_DATES || "6–8 ديسمبر",
-  eventPlace: process.env.NEXT_PUBLIC_EVENT_PLACE || "بهو مبنى 63",
+  eventPlace: process.env.NEXT_PUBLIC_EVENT_PLACE || "بهو مبنى 68",
   teamFinderUrl: process.env.NEXT_PUBLIC_TEAM_FINDER_URL || "",
   /** Seconds without a touch before the attract loop takes over. */
   idleSeconds: 40,

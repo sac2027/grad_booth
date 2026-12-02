@@ -28,15 +28,18 @@ export const t = {
 
 export type FrameId = "male" | "female";
 
-/** KFUPM college colours (official palette). The satin sleeve stripes take the chosen colour. */
+/**
+ * KFUPM college colours (official palette). The satin sleeve stripes take the chosen colour.
+ * `tint: null` keeps the stripes' original silver (Computing & Mathematics).
+ */
 export const colleges = [
-  { id: "cgs", name: "الدراسات العامة", color: "#3D3C7F" },
-  { id: "cpg", name: "البترول وعلوم الأرض", color: "#A31F34" },
-  { id: "cbm", name: "إدارة الأعمال", color: "#004A81" },
-  { id: "ccm", name: "الحوسبة والرياضيات", color: "#6BBDBE" },
-  { id: "cdb", name: "التصميم والبيئة العمرانية", color: "#8D5035" },
-  { id: "cep", name: "الهندسة والفيزياء", color: "#F58220" },
-  { id: "ccmat", name: "الكيمياء والمواد", color: "#F0BA4F" },
+  { id: "cgs", name: "الدراسات العامة", color: "#3D3C7F", tint: "#3D3C7F" },
+  { id: "cpg", name: "البترول وعلوم الأرض", color: "#A31F34", tint: "#A31F34" },
+  { id: "cbm", name: "إدارة الأعمال", color: "#004A81", tint: "#004A81" },
+  { id: "ccm", name: "الحوسبة والرياضيات", color: "#BFC0C6", tint: null },
+  { id: "cdb", name: "التصميم والبيئة العمرانية", color: "#8D5035", tint: "#8D5035" },
+  { id: "cep", name: "الهندسة والفيزياء", color: "#F58220", tint: "#F58220" },
+  { id: "ccmat", name: "الكيمياء والمواد", color: "#F0BA4F", tint: "#F0BA4F" },
 ] as const;
 export type CollegeId = (typeof colleges)[number]["id"];
 export const collegeById = (id: CollegeId | null) => colleges.find((c) => c.id === id) ?? null;
@@ -57,7 +60,7 @@ export const photo = {
   yearLabel: "سنة تخرّجك المتوقعة",
   years: ["2026", "2027", "2028", "2029", "2030"],
   defaultYear: "2027",
-  classOf: (y: string) => `دفعة ${y}`,
+  classOf: (frame: FrameId, y: string) => (frame === "female" ? `خرّيجة سنة ${y}` : `خرّيج سنة ${y}`),
   start: "يلا نصوّر",
   guide: "حط وجهك هنا",
   shutter: "صوّرني",

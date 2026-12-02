@@ -144,7 +144,7 @@ export async function renderBoard(opts: BoardOpts, scale = 1): Promise<HTMLCanva
     loadImage("/brand/sac.png"),
   ]);
   const bodies = new Map<Kind, CanvasImageSource>();
-  for (const k of new Set(def.people.map((p) => p.kind))) bodies.set(k, await tintedBody(k, college?.color ?? null));
+  for (const k of new Set(def.people.map((p) => p.kind))) bodies.set(k, await tintedBody(k, college?.tint ?? null));
 
   const c = document.createElement("canvas");
   c.width = Math.round(W * scale);
@@ -272,7 +272,7 @@ function drawBranding(ctx: CanvasRenderingContext2D, opts: BoardOpts, kfupm: HTM
   }
 
   // Class year · college.
-  const info = [opts.year ? photo.classOf(opts.year) : null, collegeName ? photo.collegeLine(collegeName) : null].filter(Boolean).join("  ·  ");
+  const info = [opts.year ? photo.classOf(opts.frame, opts.year) : null, collegeName ? photo.collegeLine(collegeName) : null].filter(Boolean).join("  ·  ");
   ctx.shadowColor = "rgba(0,0,0,0.6)";
   ctx.shadowBlur = 12;
   ctx.shadowOffsetY = 3;
