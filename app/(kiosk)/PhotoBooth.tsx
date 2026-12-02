@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { colleges, photo, type CollegeId, type FrameId } from "@/lib/content";
+import { colleges, DEFAULT_COLLEGE, photo, type CollegeId, type FrameId } from "@/lib/content";
 import { FRAMES, FRAME_ORDER, H, W } from "@/lib/photo/frames";
 import { canvasToJpeg, composeShot, renderBoard, wipeCanvas } from "@/lib/photo/compose";
 import { track } from "@/lib/api";
@@ -20,7 +20,7 @@ const cleanName = (raw: string) => [...raw.replace(/[<>"'`\\]/g, "")].slice(0, 1
 export default function PhotoBooth() {
   const [step, setStep] = useState<Step>("start");
   const [frame, setFrame] = useState<FrameId>("male");
-  const [college, setCollege] = useState<CollegeId | null>(null);
+  const [college, setCollege] = useState<CollegeId>(DEFAULT_COLLEGE);
   const [name, setName] = useState("");
   const [shotUrl, setShotUrl] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -50,7 +50,7 @@ export default function PhotoBooth() {
     const reset = () => {
       forgetShot();
       setName("");
-      setCollege(null);
+      setCollege(DEFAULT_COLLEGE);
       setFrame("male");
       setStep("start");
     };
@@ -124,7 +124,7 @@ export default function PhotoBooth() {
 }
 
 /** Live board preview (half resolution) for a frame + college. */
-function BoardPreview({ frame, college, name = "", className = "" }: { frame: FrameId; college: CollegeId | null; name?: string; className?: string }) {
+function BoardPreview({ frame, college, name = "", className = "" }: { frame: FrameId; college: CollegeId; name?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let alive = true;
@@ -155,11 +155,10 @@ function BoardPreview({ frame, college, name = "", className = "" }: { frame: Fr
 
 function Start(props: {
   frame: FrameId; setFrame: (f: FrameId) => void;
-  college: CollegeId | null; setCollege: (c: CollegeId | null) => void;
+  college: CollegeId; setCollege: (c: CollegeId) => void;
   name: string; setName: (n: string) => void;
   onStart: () => void;
 }) {
-  const team = props.frame === "team";
   return (
     <div className="flex h-full items-center gap-6 max-md:flex-col max-md:gap-4">
       {/* Big live preview of the chosen board */}
@@ -172,11 +171,13 @@ function Start(props: {
 
       <div className="flex h-full min-w-0 flex-1 flex-col gap-4 py-1">
         <div>
-          <h1 className="text-[clamp(1.7rem,2.8vw,2.5rem)] font-black leading-tight">{photo.title}</h1>
-          <p className="mt-1 max-w-[52ch] text-[0.92rem] leading-relaxed text-cream/75">{photo.consent}</p>
+          <h1 className="text-[clamp(2rem,3.2vw,2.9rem)] font-black leading-tight text-cream">{photo.title}</h1>
+          <p className="mt-2 max-w-[48ch] text-[clamp(1rem,1.35vw,1.15rem)] font-semibold leading-relaxed text-cream">{photo.consent}</p>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="flex flex-col gap-2">
+          <span className="text-lg font-extrabold text-cream">{photo.frameLabel}</span>
+          <div className="grid grid-cols-2 gap-3">
           {FRAME_ORDER.map((id) => {
             const active = props.frame === id;
             return (
@@ -186,55 +187,45 @@ function Start(props: {
                 aria-pressed={active}
                 className={`press flex flex-col overflow-hidden rounded-[20px] text-start ${active ? "bg-cream text-night ring-4 ring-gold" : "bg-night/70 text-cream ring-1 ring-cream/20"}`}
               >
-                <div className="flex min-h-16 flex-col justify-center px-3 py-2">
-                  <span className="flex items-center gap-2 text-lg font-black">
-                    {id === "team" && <Icon.Users className="h-5 w-5" />}
-                    {photo.frames[id].name}
-                  </span>
-                  <span className={`text-sm font-semibold ${active ? "text-night/65" : "text-cream/65"}`}>{photo.frames[id].sub}</span>
+                <div className="flex min-h-[72px] flex-col justify-center px-4 py-2">
+                  <span className="text-[1.45rem] font-black leading-tight">{photo.frames[id].name}</span>
+                  <span className={`text-base font-bold ${active ? "text-night/80" : "text-cream/90"}`}>{photo.frames[id].sub}</span>
                 </div>
               </button>
             );
           })}
+          </div>
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-base font-bold text-cream/80">{photo.collegeLabel}</span>
+          <span className="text-lg font-extrabold text-cream">{photo.collegeLabel}</span>
           <div className="grid grid-cols-2 gap-2">
             {colleges.map((c) => {
               const active = props.college === c.id;
               return (
                 <button
                   key={c.id}
-                  onClick={() => { play("tap"); props.setCollege(active ? null : c.id); }}
+                  onClick={() => { play("tap"); props.setCollege(c.id); }}
                   aria-pressed={active}
-                  className={`press flex min-h-14 items-center gap-2 rounded-2xl px-3 py-1.5 text-start text-[0.92rem] font-extrabold leading-tight ${active ? "bg-cream text-night ring-4 ring-gold" : "bg-cream/10 text-cream ring-1 ring-inset ring-cream/20"}`}
+                  className={`press flex min-h-[60px] items-center gap-2.5 rounded-2xl px-3 py-1.5 text-start text-[clamp(0.95rem,1.25vw,1.1rem)] font-extrabold leading-tight ${active ? "bg-cream text-night ring-4 ring-gold" : "bg-night/85 text-cream ring-1 ring-inset ring-cream/30"}`}
                 >
-                  <span className="h-6 w-6 shrink-0 rounded-full ring-2 ring-white/70" style={{ background: c.color }} />
+                  <span className="h-7 w-7 shrink-0 rounded-full ring-2 ring-white/80" style={{ background: c.color }} />
                   {c.name}
                 </button>
               );
             })}
-            <button
-              onClick={() => { play("tap"); props.setCollege(null); }}
-              aria-pressed={props.college === null}
-              className={`press flex min-h-14 items-center gap-2 rounded-2xl px-3 py-1.5 text-start text-[0.92rem] font-extrabold leading-tight ${props.college === null ? "bg-cream text-night ring-4 ring-gold" : "bg-cream/10 text-cream ring-1 ring-inset ring-cream/20"}`}
-            >
-              <span className="h-6 w-6 shrink-0 rounded-full bg-[#A9A9AE] ring-2 ring-white/70" />
-              {photo.noCollege}
-            </button>
           </div>
         </div>
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-4">
           <label className="flex min-w-0 flex-1 flex-col gap-2">
-            <span className="text-base font-bold text-cream/80">{team ? photo.nameLabel.team : photo.nameLabel.solo}</span>
+            <span className="text-lg font-extrabold text-cream">{photo.nameLabel}</span>
             <input
               value={props.name}
               onChange={(e) => props.setName(cleanName(e.target.value))}
-              placeholder={team ? photo.namePlaceholder.team : photo.namePlaceholder.solo}
+              placeholder={photo.namePlaceholder}
               maxLength={14}
-              className="h-16 w-full min-w-40 max-w-64 rounded-[18px] bg-cream/10 px-5 text-xl font-bold text-cream placeholder:text-cream/45 ring-1 ring-inset ring-cream/25 focus:outline-none focus:ring-2 focus:ring-gold"
+              className="h-16 w-full min-w-40 max-w-64 rounded-[18px] bg-night/85 px-5 text-xl font-bold text-cream placeholder:text-cream/60 ring-1 ring-inset ring-cream/35 focus:outline-none focus:ring-2 focus:ring-gold"
               enterKeyHint="done"
               autoComplete="off"
             />
@@ -250,7 +241,7 @@ function Start(props: {
 }
 
 function Camera({ frame, name, college, onCaptured, onBack }: {
-  frame: FrameId; name: string; college: CollegeId | null;
+  frame: FrameId; name: string; college: CollegeId;
   onCaptured: (c: HTMLCanvasElement) => void; onBack: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -363,12 +354,9 @@ function Camera({ frame, name, college, onCaptured, onBack }: {
               className="pointer-events-none absolute flex items-end justify-center rounded-[50%] border-[3px] border-dashed border-gold/90"
               style={{ left: `${((h.cx - h.rx) / W) * 100}%`, top: `${((h.cy - h.ry) / H) * 100}%`, width: `${((h.rx * 2) / W) * 100}%`, height: `${((h.ry * 2) / H) * 100}%` }}
             >
-              {i === 0 && frame !== "team" && <span className="mb-3 rounded-full bg-night/80 px-3 py-1 text-sm font-extrabold text-gold">{photo.guide}</span>}
+              {i === 0 && <span className="mb-3 rounded-full bg-night/80 px-3 py-1 text-sm font-extrabold text-gold">{photo.guide}</span>}
             </span>
           ))}
-        {frame === "team" && count === null && (
-          <span className="absolute inset-x-0 top-[12%] mx-auto w-fit rounded-full bg-night/85 px-4 py-2 text-base font-extrabold text-gold">{photo.guideTeam}</span>
-        )}
         {status === "starting" && <div className="absolute inset-0 flex items-center justify-center bg-night/60 text-xl font-bold">…</div>}
         <AnimatePresence>
           {count !== null && count > 0 && (
@@ -389,17 +377,17 @@ function Camera({ frame, name, college, onCaptured, onBack }: {
 
       {/* Controls */}
       <div className="flex w-[200px] shrink-0 flex-col items-center gap-6 max-md:w-full">
-        <p className="text-center text-2xl font-black leading-snug">{count !== null ? photo.smile : frame === "team" ? photo.guideTeam : photo.guide}</p>
+        <p className="text-center text-2xl font-black leading-snug">{count !== null ? photo.smile : photo.guide}</p>
         <button
           onClick={shoot}
           disabled={status !== "live" || count !== null}
-          aria-label={frame === "team" ? photo.shutterTeam : photo.shutter}
+          aria-label={photo.shutter}
           className="press relative flex h-40 w-40 items-center justify-center rounded-full bg-cream text-night shadow-lift disabled:opacity-60"
         >
           <span className="absolute inset-2 rounded-full border-4 border-night/80" />
           <span className="relative flex flex-col items-center text-xl font-black">
             <Icon.Camera className="h-11 w-11" strokeWidth={2.2} />
-            {frame === "team" ? photo.shutterTeam : photo.shutter}
+            {photo.shutter}
           </span>
         </button>
         <Btn variant="ghost" onClick={onBack} className="w-full"><Icon.Arrow className="h-6 w-6 rotate-180" />{photo.back}</Btn>

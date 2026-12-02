@@ -1,6 +1,6 @@
 "use client";
 import { BODY_H, BODY_W, FRAMES, H, HEADWEAR, W, type FrameDef, type Kind, type Person } from "./frames";
-import { brand, collegeById, photo, type CollegeId, type FrameId } from "@/lib/content";
+import { brand, collegeById, DEFAULT_COLLEGE, photo, type CollegeId, type FrameId } from "@/lib/content";
 import { config } from "@/lib/config";
 
 const imgCache = new Map<string, Promise<HTMLImageElement>>();
@@ -135,7 +135,7 @@ async function drawHeadwear(ctx: CanvasRenderingContext2D, p: Person) {
 export async function renderBoard(opts: BoardOpts, scale = 1): Promise<HTMLCanvasElement> {
   await ensureFonts();
   const def: FrameDef = FRAMES[opts.frame];
-  const college = collegeById(opts.college ?? null);
+  const college = collegeById(opts.college ?? DEFAULT_COLLEGE);
   const [bg, shardA, shardB, kfupm, sac] = await Promise.all([
     loadImage("/brand/crowd-port.jpg"),
     loadImage("/brand/shard1.webp"),
@@ -232,12 +232,12 @@ function drawBranding(ctx: CanvasRenderingContext2D, opts: BoardOpts, kfupm: HTM
   ctx.globalAlpha = 1;
 
   // Bottom band for legibility.
-  const band = ctx.createLinearGradient(0, H - 380, 0, H);
+  const band = ctx.createLinearGradient(0, H - 430, 0, H);
   band.addColorStop(0, "rgba(18,0,53,0)");
-  band.addColorStop(0.45, "rgba(18,0,53,0.82)");
-  band.addColorStop(1, "rgba(18,0,53,0.97)");
+  band.addColorStop(0.35, "rgba(18,0,53,0.88)");
+  band.addColorStop(1, "rgba(18,0,53,1)");
   ctx.fillStyle = band;
-  ctx.fillRect(0, H - 380, W, 380);
+  ctx.fillRect(0, H - 430, W, 430);
 
   ctx.save();
   ctx.direction = "rtl";
@@ -245,8 +245,11 @@ function drawBranding(ctx: CanvasRenderingContext2D, opts: BoardOpts, kfupm: HTM
   ctx.textBaseline = "alphabetic";
   const name = opts.name?.trim();
   const sub = [name ? photo.nameLine(opts.frame, name) : null, collegeName ? photo.collegeLine(collegeName) : null].filter(Boolean).join(" · ");
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 3;
   if (sub) {
-    ctx.font = '700 40px "Alexandria", sans-serif';
+    ctx.font = '800 42px "Alexandria", sans-serif';
     ctx.fillStyle = "#F8C53C";
     ctx.fillText(sub, W / 2, H - 222);
   }

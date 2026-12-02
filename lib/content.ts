@@ -26,7 +26,7 @@ export const t = {
   noTeam: "ما عندك فريق؟ كلّم أحد أعضاء المجلس بالبوث 👋",
 };
 
-export type FrameId = "male" | "female" | "team";
+export type FrameId = "male" | "female";
 
 /** KFUPM college colours (official palette). The satin sleeve stripes take the chosen colour. */
 export const colleges = [
@@ -40,6 +40,8 @@ export const colleges = [
 ] as const;
 export type CollegeId = (typeof colleges)[number]["id"];
 export const collegeById = (id: CollegeId | null) => colleges.find((c) => c.id === id) ?? null;
+/** Default stripe colour: College of Computing & Mathematics. */
+export const DEFAULT_COLLEGE: CollegeId = "ccm";
 
 export const photo = {
   title: "شوف شكلك يوم تخرّجك 🎓",
@@ -48,26 +50,20 @@ export const photo = {
   frames: {
     male: { name: "خرّيج", sub: "بالبشت والغترة" },
     female: { name: "خرّيجة", sub: "بالعباية والطرحة" },
-    team: { name: "صورة الفريق", sub: "جيبوا فريقكم كله!" },
   } satisfies Record<FrameId, { name: string; sub: string }>,
   collegeLabel: "كليتك (لون الشريط)",
-  noCollege: "بدون",
-  nameLabel: { solo: "اسمك الأول (اختياري)", team: "اسم فريقكم (اختياري)" },
-  namePlaceholder: { solo: "مثلًا: سارة", team: "مثلًا: فريق الصقور" },
+  nameLabel: "اسمك الأول (اختياري)",
+  namePlaceholder: "مثلًا: سارة",
   start: "يلا نصوّر",
   guide: "حط وجهك هنا",
-  guideTeam: "كل واحد يحط وجهه بفتحة",
   shutter: "صوّرني",
-  shutterTeam: "صوّرونا",
   smile: "يلا… ابتسامة!",
   back: "رجوع",
   captions: {
     male: "إنت أحلى كخرّيج 🎓",
     female: "إنتِ أحلى كخرّيجة 🎓",
-    team: "أحلى فريق تخرّج 🎓",
   } satisfies Record<FrameId, string>,
-  nameLine: (frame: FrameId, name: string) =>
-    frame === "male" ? `الخرّيج ${name}` : frame === "female" ? `الخرّيجة ${name}` : `فريق ${name}`,
+  nameLine: (frame: FrameId, name: string) => (frame === "male" ? `الخرّيج ${name}` : `الخرّيجة ${name}`),
   collegeLine: (name: string) => `كلية ${name}`,
   download: "حمّلها على جوالك",
   retake: "صوّر مرة ثانية",
@@ -80,7 +76,7 @@ export const photo = {
   afterCta: "الحين دورك: صمّم حفل تخرّجك بالهاكاثون",
   done: "تم",
   camDenied: "ما قدرنا نفتح الكاميرا",
-  camDeniedBody: "فعّل الكاميرا من الإعدادات، أو جرّب الصورة الجماعية لاحقًا. وإذا احتجت مساعدة كلّم أحد أعضاء المجلس.",
+  camDeniedBody: "فعّل الكاميرا من الإعدادات، وإذا احتجت مساعدة كلّم أحد أعضاء المجلس.",
   camRetry: "جرّب مرة ثانية",
 };
 

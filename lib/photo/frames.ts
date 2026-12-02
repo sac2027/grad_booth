@@ -52,12 +52,6 @@ function frame(id: FrameId, people: Person[], zoom: number): FrameDef {
 export const FRAMES: Record<FrameId, FrameDef> = {
   male: frame("male", [person("male", 540, 250, 1.3)], 1.1),
   female: frame("female", [person("female", 540, 250, 1.3)], 1.1),
-  // Back row first so front shoulders overlap naturally.
-  team: frame(
-    "team",
-    [person("female", 662, 300, 0.64), person("male", 418, 300, 0.64), person("female", 176, 372, 0.64), person("male", 904, 372, 0.64)],
-    1,
-  ),
 };
 
-export const FRAME_ORDER: FrameId[] = ["male", "female", "team"];
+export const FRAME_ORDER: FrameId[] = ["male", "female"];
