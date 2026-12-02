@@ -14,6 +14,7 @@ for (const [size, frame, college] of plan) {
   await p.goto(`${BASE}/`, { waitUntil: "networkidle" });
   await p.getByRole("button", { name: new RegExp(frame) }).first().click();
   if (college) await p.getByRole("button", { name: new RegExp(college) }).click();
+  await p.getByRole("textbox").fill(size === "1366x768" ? "عبدالرحمن بن محمد العتيبي" : "سارة");
   await p.waitForTimeout(1500);
   await p.screenshot({ path: `${OUT}/${size}-start.png` });
   await p.getByRole("button", { name: /يلا نصوّر/ }).click();

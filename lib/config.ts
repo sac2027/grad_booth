@@ -4,6 +4,7 @@ export const config = {
     process.env.NEXT_PUBLIC_REGISTRATION_URL || "https://www.sac-dsa.org/ar/forms/5qmud66m",
   deadline: process.env.NEXT_PUBLIC_REGISTRATION_DEADLINE || "2026-12-04T23:59:59+03:00",
   hashtag: process.env.NEXT_PUBLIC_HASHTAG || "#GradXThon",
+  hashtagAr: process.env.NEXT_PUBLIC_HASHTAG_AR || "#هاكاثون_حفل_التخرج",
   prize: process.env.NEXT_PUBLIC_PRIZE_TEXT || "+25,000",
   eventDates: process.env.NEXT_PUBLIC_EVENT_DATES || "6–8 ديسمبر",
   eventPlace: process.env.NEXT_PUBLIC_EVENT_PLACE || "بهو مبنى 63",

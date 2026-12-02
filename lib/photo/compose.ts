@@ -41,7 +41,7 @@ function cover(ctx: CanvasRenderingContext2D, img: CanvasImageSource, iw: number
   ctx.restore();
 }
 
-export type BoardOpts = { frame: FrameId; name?: string; college?: CollegeId | null };
+export type BoardOpts = { frame: FrameId; name?: string; college?: CollegeId | null; year?: string | null };
 
 const assets = (kind: Kind) => [`/booth/${kind}.webp`, `/booth/${kind}-stripes.webp`];
 
@@ -232,42 +232,83 @@ function drawBranding(ctx: CanvasRenderingContext2D, opts: BoardOpts, kfupm: HTM
   ctx.globalAlpha = 1;
 
   // Bottom band for legibility.
-  const band = ctx.createLinearGradient(0, H - 430, 0, H);
+  const bandTop = H - 540;
+  const band = ctx.createLinearGradient(0, bandTop, 0, H);
   band.addColorStop(0, "rgba(18,0,53,0)");
-  band.addColorStop(0.35, "rgba(18,0,53,0.88)");
+  band.addColorStop(0.32, "rgba(18,0,53,0.86)");
   band.addColorStop(1, "rgba(18,0,53,1)");
   ctx.fillStyle = band;
-  ctx.fillRect(0, H - 430, W, 430);
+  ctx.fillRect(0, bandTop, W, H - bandTop);
 
   ctx.save();
   ctx.direction = "rtl";
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
+
+  // The visitor's name, on its own line: big, gold, shrinks to fit long full names.
   const name = opts.name?.trim();
-  const sub = [name ? photo.nameLine(opts.frame, name) : null, collegeName ? photo.collegeLine(collegeName) : null].filter(Boolean).join(" · ");
-  ctx.shadowColor = "rgba(0,0,0,0.6)";
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 3;
-  if (sub) {
-    ctx.font = '800 42px "Alexandria", sans-serif';
+  if (name) {
+    let size = 104;
+    ctx.font = `900 ${size}px "Alexandria", sans-serif`;
+    while (size > 46 && ctx.measureText(name).width > W - 110) {
+      size -= 4;
+      ctx.font = `900 ${size}px "Alexandria", sans-serif`;
+    }
+    const y = H - 272;
+    const tw = Math.min(ctx.measureText(name).width, W - 110);
+    ctx.shadowColor = "rgba(0,0,0,0.65)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 5;
     ctx.fillStyle = "#F8C53C";
-    ctx.fillText(sub, W / 2, H - 222);
+    ctx.fillText(name, W / 2, y, W - 110);
+    // Short gold rules either side of the name.
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "rgba(248,197,60,0.85)";
+    const ry = y - size * 0.32;
+    if (tw < W - 260) {
+      ctx.fillRect(W / 2 + tw / 2 + 24, ry, 60, 5);
+      ctx.fillRect(W / 2 - tw / 2 - 84, ry, 60, 5);
+    }
   }
-  ctx.font = '900 76px "Alexandria", sans-serif';
+
+  // Class year · college.
+  const info = [opts.year ? photo.classOf(opts.year) : null, collegeName ? photo.collegeLine(collegeName) : null].filter(Boolean).join("  ·  ");
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 3;
+  if (info) {
+    ctx.font = '800 40px "Alexandria", sans-serif';
+    ctx.fillStyle = "#F2EADA";
+    ctx.fillText(info, W / 2, H - 200, W - 80);
+  }
+
+  ctx.font = '900 62px "Alexandria", sans-serif';
   ctx.fillStyle = "#F2EADA";
-  ctx.shadowColor = "rgba(0,0,0,0.45)";
   ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 4;
-  ctx.fillText(stripEmoji(photo.captions[opts.frame]), W / 2, H - 132);
+  ctx.fillText(stripEmoji(photo.captions[opts.frame]), W / 2, H - 128);
   ctx.shadowColor = "transparent";
 
-  ctx.font = '600 26px "Alexandria", sans-serif';
-  ctx.fillStyle = "rgba(242,234,218,0.72)";
-  ctx.fillText(brand.footer, W / 2, H - 46);
-  ctx.direction = "ltr";
-  ctx.font = '700 34px "Alexandria", sans-serif';
+  // Hashtags: Arabic (RTL) and Latin (LTR) side by side, centred as a group.
+  ctx.font = '800 34px "Alexandria", sans-serif';
   ctx.fillStyle = "#47B5AE";
-  ctx.fillText(config.hashtag, W / 2, H - 86);
+  const tagGap = 40;
+  ctx.direction = "rtl";
+  const arW = ctx.measureText(config.hashtagAr).width;
+  ctx.direction = "ltr";
+  const enW = ctx.measureText(config.hashtag).width;
+  const start = W / 2 - (arW + tagGap + enW) / 2;
+  ctx.textAlign = "left";
+  ctx.direction = "ltr";
+  ctx.fillText(config.hashtag, start, H - 74);
+  ctx.direction = "rtl";
+  ctx.textAlign = "right";
+  ctx.fillText(config.hashtagAr, start + enW + tagGap + arW, H - 74);
+
+  ctx.direction = "rtl";
+  ctx.textAlign = "center";
+  ctx.font = '600 24px "Alexandria", sans-serif';
+  ctx.fillStyle = "rgba(242,234,218,0.72)";
+  ctx.fillText(brand.footer, W / 2, H - 30);
   ctx.restore();
 }
 

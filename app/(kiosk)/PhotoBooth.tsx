@@ -15,12 +15,13 @@ import { IDLE_EVENT, RegisterCTA } from "@/components/Shell";
 type Step = "start" | "camera" | "result" | "qr";
 const ease = [0.23, 1, 0.32, 1] as const;
 
-const cleanName = (raw: string) => [...raw.replace(/[<>"'`\\]/g, "")].slice(0, 14).join("");
+const cleanName = (raw: string) => [...raw.replace(/[<>"'`\\]/g, "")].slice(0, 40).join("");
 
 export default function PhotoBooth() {
   const [step, setStep] = useState<Step>("start");
   const [frame, setFrame] = useState<FrameId>("male");
   const [college, setCollege] = useState<CollegeId>(DEFAULT_COLLEGE);
+  const [year, setYear] = useState<string>(photo.defaultYear);
   const [name, setName] = useState("");
   const [shotUrl, setShotUrl] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export default function PhotoBooth() {
       forgetShot();
       setName("");
       setCollege(DEFAULT_COLLEGE);
+      setYear(photo.defaultYear);
       setFrame("male");
       setStep("start");
     };
@@ -107,9 +109,9 @@ export default function PhotoBooth() {
           transition={{ duration: 0.32, ease }}
         >
           {step === "start" && (
-            <Start frame={frame} setFrame={setFrame} college={college} setCollege={setCollege} name={name} setName={setName} onStart={() => setStep("camera")} />
+            <Start frame={frame} setFrame={setFrame} college={college} setCollege={setCollege} year={year} setYear={setYear} name={name} setName={setName} onStart={() => setStep("camera")} />
           )}
-          {step === "camera" && <Camera frame={frame} name={name} college={college} onCaptured={onCaptured} onBack={() => setStep("start")} />}
+          {step === "camera" && <Camera frame={frame} name={name} college={college} year={year} onCaptured={onCaptured} onBack={() => setStep("start")} />}
           {step === "result" && shotUrl && (
             <Result url={shotUrl} onDownload={upload} onRetake={() => { forgetShot(); setStep("camera"); }} onRemove={removeMine} />
           )}
@@ -124,11 +126,11 @@ export default function PhotoBooth() {
 }
 
 /** Live board preview (half resolution) for a frame + college. */
-function BoardPreview({ frame, college, name = "", className = "" }: { frame: FrameId; college: CollegeId; name?: string; className?: string }) {
+function BoardPreview({ frame, college, year, name = "", className = "" }: { frame: FrameId; college: CollegeId; year: string; name?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let alive = true;
-    renderBoard({ frame, college, name }, 0.4).then((b) => {
+    renderBoard({ frame, college, name, year }, 0.4).then((b) => {
       const v = ref.current;
       if (alive && v) {
         v.width = b.width;
@@ -138,7 +140,7 @@ function BoardPreview({ frame, college, name = "", className = "" }: { frame: Fr
       wipeCanvas(b);
     });
     return () => { alive = false; };
-  }, [frame, college, name]);
+  }, [frame, college, name, year]);
   return (
     <div className={`relative aspect-[4/5] overflow-hidden bg-plum ${className}`}>
       {FRAMES[frame].holes.map((h, i) => (
@@ -156,20 +158,41 @@ function BoardPreview({ frame, college, name = "", className = "" }: { frame: Fr
 function Start(props: {
   frame: FrameId; setFrame: (f: FrameId) => void;
   college: CollegeId; setCollege: (c: CollegeId) => void;
+  year: string; setYear: (y: string) => void;
   name: string; setName: (n: string) => void;
   onStart: () => void;
 }) {
   return (
     <div className="flex h-full items-center gap-6 max-md:flex-col max-md:gap-4">
-      {/* Big live preview of the chosen board */}
-      <BoardPreview
-        frame={props.frame}
-        college={props.college}
-        name={props.name}
-        className="w-[min(40%,calc((100dvh-48px)*0.8))] shrink-0 rounded-[28px] shadow-lift ring-1 ring-cream/15 max-md:w-2/3"
-      />
+      {/* Live preview of the chosen board, with the name field and start button under it */}
+      <div className="flex w-[min(40%,calc((100dvh-270px)*0.8))] shrink-0 flex-col gap-3 max-md:w-full">
+        <BoardPreview
+          frame={props.frame}
+          college={props.college}
+          year={props.year}
+          name={props.name}
+          className="w-full rounded-[28px] shadow-lift ring-1 ring-cream/15 max-md:mx-auto max-md:w-2/3"
+        />
+        <label className="flex flex-col gap-2">
+          <span className="text-lg font-extrabold text-cream">{photo.nameLabel}</span>
+          <input
+            value={props.name}
+            onChange={(e) => props.setName(cleanName(e.target.value))}
+            placeholder={photo.namePlaceholder}
+            maxLength={40}
+            className="h-16 w-full rounded-[18px] bg-night/85 px-5 text-2xl font-extrabold text-gold placeholder:text-lg placeholder:font-bold placeholder:text-cream/55 ring-1 ring-inset ring-cream/35 focus:outline-none focus:ring-2 focus:ring-gold"
+            enterKeyHint="done"
+            autoComplete="off"
+          />
+        </label>
 
-      <div className="flex h-full min-w-0 flex-1 flex-col gap-4 py-1">
+        <Btn variant="gold" size="lg" onClick={props.onStart} className="h-[72px] w-full shrink-0 text-[1.6rem]">
+          <Icon.Camera className="h-9 w-9" />
+          {photo.start}
+        </Btn>
+      </div>
+
+      <div className="flex h-full min-w-0 flex-1 flex-col justify-center gap-4 py-1">
         <div>
           <h1 className="text-[clamp(2rem,3.2vw,2.9rem)] font-black leading-tight text-cream">{photo.title}</h1>
           <p className="mt-2 max-w-[48ch] text-[clamp(1rem,1.35vw,1.15rem)] font-semibold leading-relaxed text-cream">{photo.consent}</p>
@@ -217,31 +240,32 @@ function Start(props: {
           </div>
         </div>
 
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-4">
-          <label className="flex min-w-0 flex-1 flex-col gap-2">
-            <span className="text-lg font-extrabold text-cream">{photo.nameLabel}</span>
-            <input
-              value={props.name}
-              onChange={(e) => props.setName(cleanName(e.target.value))}
-              placeholder={photo.namePlaceholder}
-              maxLength={14}
-              className="h-16 w-full min-w-40 max-w-64 rounded-[18px] bg-night/85 px-5 text-xl font-bold text-cream placeholder:text-cream/60 ring-1 ring-inset ring-cream/35 focus:outline-none focus:ring-2 focus:ring-gold"
-              enterKeyHint="done"
-              autoComplete="off"
-            />
-          </label>
-          <Btn variant="gold" size="lg" onClick={props.onStart} className="h-20 shrink-0 px-8 text-[1.6rem]">
-            <Icon.Camera className="h-9 w-9" />
-            {photo.start}
-          </Btn>
+        <div className="flex flex-col gap-2">
+          <span className="text-lg font-extrabold text-cream">{photo.yearLabel}</span>
+          <div className="grid grid-cols-5 gap-2">
+            {photo.years.map((y) => {
+              const active = props.year === y;
+              return (
+                <button
+                  key={y}
+                  onClick={() => { play("tap"); props.setYear(y); }}
+                  aria-pressed={active}
+                  className={`press num h-14 rounded-2xl text-xl font-black ${active ? "bg-gold text-night ring-4 ring-gold/40" : "bg-night/85 text-cream ring-1 ring-inset ring-cream/30"}`}
+                >
+                  {y}
+                </button>
+              );
+            })}
+          </div>
         </div>
+
       </div>
     </div>
   );
 }
 
-function Camera({ frame, name, college, onCaptured, onBack }: {
-  frame: FrameId; name: string; college: CollegeId;
+function Camera({ frame, name, college, year, onCaptured, onBack }: {
+  frame: FrameId; name: string; college: CollegeId; year: string;
   onCaptured: (c: HTMLCanvasElement) => void; onBack: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -283,7 +307,7 @@ function Camera({ frame, name, college, onCaptured, onBack }: {
   // Full-resolution board for the capture; half-resolution copy for the live overlay.
   useEffect(() => {
     let alive = true;
-    renderBoard({ frame, name, college }).then((b) => {
+    renderBoard({ frame, name, college, year }).then((b) => {
       if (!alive) { wipeCanvas(b); return; }
       wipeCanvas(boardSrc.current);
       boardSrc.current = b;
@@ -295,7 +319,7 @@ function Camera({ frame, name, college, onCaptured, onBack }: {
       }
     });
     return () => { alive = false; };
-  }, [frame, name, college]);
+  }, [frame, name, college, year]);
 
   useEffect(() => () => { wipeCanvas(boardSrc.current); wipeCanvas(boardRef.current); }, []);
 

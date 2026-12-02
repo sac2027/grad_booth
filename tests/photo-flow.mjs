@@ -15,7 +15,7 @@ await page.waitForTimeout(1500);
 await page.screenshot({ path: `${OUT}/photo-1-start.png` });
 await page.getByRole("button", { name: /خرّيجة/ }).first().click();
 await page.getByRole("button", { name: /الحوسبة والرياضيات/ }).click();
-await page.getByRole("textbox").fill("سارة");
+await page.getByRole("textbox").fill("سارة عبدالله القحطاني");
 await page.waitForTimeout(1500);
 await page.screenshot({ path: `${OUT}/photo-2-choose.png` });
 await page.getByRole("button", { name: /يلا نصوّر/ }).click();

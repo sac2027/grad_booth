@@ -28,6 +28,7 @@ Copy `.env.example` to `.env.local` for local dev. In Vercel: **Project → Sett
 | `NEXT_PUBLIC_REGISTRATION_URL` | public | `https://www.sac-dsa.org/ar/forms/5qmud66m` | Where `/r` redirects |
 | `NEXT_PUBLIC_REGISTRATION_DEADLINE` | public | `2026-12-04T23:59:59+03:00` | Drives every countdown. After it passes, the copy switches to «التسجيل مغلق، تابعونا» |
 | `NEXT_PUBLIC_HASHTAG` | public | `#GradXThon` | Printed on photos |
+| `NEXT_PUBLIC_HASHTAG_AR` | public | `#هاكاثون_حفل_التخرج` | Arabic hashtag, printed next to it |
 | `NEXT_PUBLIC_PRIZE_TEXT` | public | `+25,000` | Matches the posters |
 | `NEXT_PUBLIC_EVENT_DATES` / `NEXT_PUBLIC_EVENT_PLACE` | public | `6–8 ديسمبر` / `بهو مبنى 63` | Shown on the ticket and the phone page |
 | `NEXT_PUBLIC_TEAM_FINDER_URL` | public | (optional) | Group link for solo students |

@@ -57,7 +57,7 @@ export function PhonePhoto({ id, initial }: { id: string; initial: { expiresAt: 
     const b = blobRef.current;
     if (!b) return;
     const file = new File([b], "GradXThon.jpg", { type: "image/jpeg" });
-    const data: ShareData = { files: [file], text: `${config.hashtag} — هاكاثون حفل التخرج` };
+    const data: ShareData = { files: [file], text: `${config.hashtagAr} ${config.hashtag}` };
     try {
       if (navigator.canShare?.(data)) await navigator.share(data);
       else await navigator.share({ text: data.text });
@@ -104,7 +104,7 @@ export function PhonePhoto({ id, initial }: { id: string; initial: { expiresAt: 
                 </button>
               </div>
               <p className="text-center text-base font-semibold text-cream/85">
-                {phone.hashtagLead} <bdi dir="ltr" className="font-black text-teal">{config.hashtag}</bdi>
+                {phone.hashtagLead} <bdi dir="ltr" className="font-black text-teal">{config.hashtag}</bdi> و <bdi className="font-black text-teal">{config.hashtagAr}</bdi>
               </p>
               <div className="flex items-center justify-between gap-3 text-sm text-cream/70">
                 {secsLeft !== null && secsLeft > 0 ? (
